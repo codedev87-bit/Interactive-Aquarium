@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Interactive Aquarium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* Ocean-themed background with image */
+            background: 
+                url('BG3.jpg') center center / cover no-repeat,
+                linear-gradient(180deg,
+                    #0b2a4a 0%,
+                    #0a3357 35%,
+                    #0a3f66 65%,
+                    #052638 100%
+                ),
+                repeating-linear-gradient(120deg,
+                    rgba(255, 255, 255, 0.06) 0px,
+                    rgba(255, 255, 255, 0.06) 3px,
+                    rgba(255, 255, 255, 0.0) 6px
+                );
+            background-size: cover, 100% 100%, 200% 200%;
+            animation: oceanDrift 40s linear infinite;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 95vw;
+            max-width: 1200px;
+            height: 700px;
+        }
+
+        #aquarium {
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(180deg, rgba(30,90,140,0.55) 0%, rgba(10,40,80,0.7) 100%),
+                url('BG.jpg') center center / cover no-repeat;
+            border: 12px solid;
+            border-image: linear-gradient(135deg, #2c5aa0 0%, #5aa5e8 50%, #2c5aa0 100%) 1;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 0 80px rgba(26, 77, 109, 0.9),
+                inset 0 0 100px rgba(0, 0, 0, 0.6),
+                inset 0 100px 150px rgba(255, 255, 255, 0.12),
+                inset 0 -50px 100px rgba(0, 50, 100, 0.4);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: block;
+        }
+
+        .water-surface {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.1) 2px,
+                    rgba(255, 255, 255, 0.1) 4px
+                ),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%);
+            animation: wave 3s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: translateY(0px); }
+            25% { transform: translateY(2px); }
+            50% { transform: translateY(3px); }
+            75% { transform: translateY(1px); }
+        }
+
+        @keyframes oceanDrift {
+            0% {
+                background-position: 0 0, 0 0;
+            }
+            100% {
+                background-position: 0 0, 400px 250px;
+            }
+        }
+
+        .sand-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(180deg, 
+                #d4b896 0%,
+                #c9a961 15%,
+                #b8964a 40%,
+                #a0823a 70%,
+                #8a6e30 100%);
+            box-shadow: 
+                inset 0 -15px 30px rgba(0, 0, 0, 0.5),
+                inset 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .coral {
+            position: absolute;
+            bottom: 80px;
+            opacity: 0.8;
+        }
+
+        .rock {
+            position: absolute;
+            bottom: 80px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 30% 30%, #8b7355, #5c4a3d);
+            box-shadow: inset -3px -3px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .starfish {
+            position: absolute;
+            bottom: 85px;
+            font-size: 45px;
+            animation: bobbing 3s ease-in-out infinite;
+            opacity: 0.85;
+        }
+
+        @keyframes bobbing {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            25% { transform: translateY(-5px) scale(1.01); }
+            50% { transform: translateY(-10px) scale(1.02); }
+            75% { transform: translateY(-6px) scale(1.01); }
+        }
+
+        .anemone {
+            position: absolute;
+            bottom: 80px;
+        }
+
+        .shell {
+            position: absolute;
+            bottom: 85px;
+            font-size: 35px;
+            opacity: 0.8;
+        }
+
+        .jellyfish {
+            position: absolute;
+            filter: drop-shadow(0 0 10px rgba(150, 100, 255, 0.6));
+        }
+
+        .treasure {
+            position: absolute;
+            bottom: 85px;
+            font-size: 50px;
+            animation: gleam 2s ease-in-out infinite;
+        }
+
+        @keyframes gleam {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.4); }
+            50% { text-shadow: 0 0 25px rgba(255, 215, 0, 0.8); }
+        }
+
+        .crab {
+            position: absolute;
+            bottom: 85px;
+            font-size: 38px;
+            animation: crawl 8s linear infinite;
+        }
+
+        @keyframes crawl {
+            0% { left: 0%; }
+            50% { left: 100%; transform: scaleX(-1); }
+            51% { transform: scaleX(1); }
+            100% { left: 0%; }
+        }
+
+        .seaweed {
+            position: absolute;
+            bottom: 80px;
+        }
+
+        .kelp {
+            position: absolute;
+            bottom: 80px;
+        }
+
+        .sea-grass {
+            position: absolute;
+            bottom: 80px;
+        }
+
+        .water-lily {
+            position: absolute;
+            bottom: 80px;
+        }
+
+        .plants {
+            position: absolute;
+            bottom: 60px;
+        }
+
+        .plant {
+            position: absolute;
+            opacity: 0.7;
+        }
+
+        .bubbles-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.1));
+            border-radius: 50%;
+            animation: rise linear infinite;
+            box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes rise {
+            0% {
+                bottom: -20px;
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            95% {
+                opacity: 1;
+            }
+            100% {
+                bottom: 100%;
+                opacity: 0;
+            }
+        }
+
+        .food-pellet {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, #FFE135, #FFA500);
+            border-radius: 50%;
+            animation: sink linear forwards;
+            box-shadow: 
+                0 0 15px rgba(255, 215, 0, 0.9),
+                inset -2px -2px 5px rgba(255, 100, 0, 0.6);
+            z-index: 8;
+        }
+
+        @keyframes sink {
+            0% {
+                opacity: 1;
+                filter: blur(0px);
+            }
+            100% {
+                opacity: 0;
+                filter: blur(2px);
+            }
+        }
+
+        .decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        .info {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+                font-size: 18px;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+                text-align: center;
+                z-index: 20;
+                color: #234;
+                background: linear-gradient(90deg, #f8fafc 0%, #e3f0ff 100%);
+                border: 1.5px solid #b3d1f7;
+                box-shadow: 0 2px 8px 0 #e3f0ff44;
+                padding: 8px 22px;
+                border-radius: 14px;
+                margin-bottom: 6px;
+                text-shadow: 0 1px 2px #fff, 0 0px 1px #b3d1f7;
+        }
+
+        .stats {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+              font-size: 15px;
+              font-weight: 600;
+              z-index: 20;
+              background: linear-gradient(90deg, #e3f0ff 0%, #f8fafc 100%);
+              color: #234;
+              padding: 10px 20px;
+              border-radius: 12px;
+              border: 1.5px solid #b3d1f7;
+              box-shadow: 0 2px 8px 0 #e3f0ff33;
+              letter-spacing: 0.7px;
+              text-shadow: 0 1px 2px #fff, 0 0px 1px #b3d1f7;
+              transition: box-shadow 0.3s;
+            }
+
+        .stats span {
+            font-size: 18px;
+            font-weight: bold;
+            color: #3a7bd5;
+            letter-spacing: 1px;
+            margin-left: 4px;
+        }
+        
+    </style>
+</head>
+
+
+<!-- BODY Start From Here--- -->
+
+
+<body>
+    <div class="container">
+        <div id="aquarium">
+            <canvas id="canvas"></canvas>
+            <div class="water-surface"></div>
+            <div class="decorations" id="decorations"></div>
+            <div class="bubbles-layer" id="bubblesLayer"></div>
+            <div id="jellyfish"></div>
+            <div id="crabs"></div>
+            <div id="corals"></div>
+            <div id="rocks"></div>
+            <div id="starfish"></div>
+            <div id="anemones"></div>
+            <div id="seaweeds"></div>
+            <div id="kelps"></div>
+            <div id="seaGrasses"></div>
+            <div id="waterLilies"></div>
+            <div class="sand-bottom">
+                <div class="plants" id="plants"></div>
+            </div>
+            <div class="stats" id="stats">Fish: <span id="fishCount">0</span></div>
+            <div class="info">🖱️ Click to feed • 👆 Click fish to pet • 3D Rendering Active</div>
+        </div>
+    </div>
+
+    <!-- Script Start From Here  -->
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const aquarium = document.getElementById('aquarium');
+        const bubblesLayer = document.getElementById('bubblesLayer');
+        const plantsContainer = document.getElementById('plants');
+        const statsDisplay = document.getElementById('stats');
+        const fishCountDisplay = document.getElementById('fishCount');
+
+        const ctx = canvas.getContext('2d');
+        const fish = [];
+        const jellyfishEntities = [];
+        const crabEntities = [];
+        const starfishEntities = [];
+        let foodTarget = null;
+        let creatureTick = 0;
+        let aquariumWidth, aquariumHeight;
+
+        function initCanvas() {
+            aquariumWidth = aquarium.clientWidth;
+            aquariumHeight = aquarium.clientHeight;
+            canvas.width = aquariumWidth;
+            canvas.height = aquariumHeight;
+        }
+
+        class Fish {
+            constructor(type = 'normal') {
+                this.type = type;
+                this.x = Math.random() * (aquariumWidth - 60) + 30;
+                this.y = Math.random() * (aquariumHeight - 180) + 80;
+                this.baseSpeed = 0.8 + Math.random() * 0.9;
+                this.vx = (Math.random() < 0.5 ? -1 : 1) * this.baseSpeed;
+                this.vy = 0;
+                this.angle = Math.atan2(this.vy, this.vx);
+                this.happiness = 100;
+                this.tailWave = Math.random() * Math.PI * 2;
+                this.swimTimer = 0;
+                this.swimCycle = Math.random() * 200 + 150;
+                this.targetY = this.y;
+                this.color = null;
+                
+                // Different fish types
+                if (this.type === 'golden') {
+                    this.size = 35;
+                } else if (this.type === 'tropical') {
+                    this.size = 28;
+                    const tropicalColors = ['#FF6B9D', '#FFB347', '#FF1493'];
+                    this.color = tropicalColors[Math.floor(Math.random() * tropicalColors.length)];
+                } else if (this.type === 'clownfish') {
+                    this.size = 22;
+                    this.color = '#FF6347';
+                } else if (this.type === 'angelfish') {
+                    this.size = 32;
+                    this.color = '#87CEEB';
+                } else {
+                    this.size = 25;
+                    const colors = ['#00D2D3', '#87CEEB', '#FF69B4'];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                }
+            }
+
+            update() {
+                this.swimTimer++;
+                
+                // More natural and smooth swimming motion with easing
+                const verticalWave = Math.sin(this.swimTimer * 0.025) * 30;
+                const horizontalWave = Math.cos(this.swimTimer * 0.04) * 5;
+                
+                // Smooth interpolation for natural movement
+                const targetY = this.y + (verticalWave * 0.015);
+                this.y = this.y + (targetY - this.y) * 0.08;
+                
+                this.vy = (targetY - this.y) * 0.5;
+                this.x += this.vx;
+                this.tailWave += 0.15;
+
+                // Smooth steering towards food target with better easing
+                if (foodTarget) {
+                    const dx = foodTarget.x - this.x;
+                    const dy = foodTarget.y - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    const desiredVx = nx * this.baseSpeed * 1.2;
+                    const steerK = 0.08; // smooth easing blend factor
+                    this.vx = this.vx * (1 - steerK) + desiredVx * steerK;
+                    // smooth vertical drift with easing
+                    const verticalDrift = ny * 0.15;
+                    this.y += verticalDrift * 0.7;
+                    if (dist < 45) {
+                        this.happiness = Math.min(100, this.happiness + 0.3);
+                    }
+                } else {
+                    // Smooth ease velocity back to base speed after feeding
+                    const targetVx = Math.sign(this.vx) * this.baseSpeed;
+                    this.vx += (targetVx - this.vx) * 0.015;
+                }
+
+                // Boundary wrapping with smooth movement
+                if (this.x < -40) this.x = aquariumWidth + 40;
+                if (this.x > aquariumWidth + 40) this.x = -40;
+                
+                // Keep in water bounds with padding
+                const topBound = 80;
+                const bottomBound = aquariumHeight - 120;
+                if (this.y < topBound) {
+                    this.y = topBound;
+                    this.vy = Math.abs(this.vy);
+                }
+                if (this.y > bottomBound) {
+                    this.y = bottomBound;
+                    this.vy = -Math.abs(this.vy);
+                }
+
+                // Occasional direction changes - more gradual and natural
+                if (Math.random() < 0.0015) {
+                    const targetDirection = (Math.random() - 0.5) * 2.2;
+                    this.vx += (targetDirection - this.vx) * 0.05;
+                }
+
+                // Sometimes fish pause or slow down - smoother transitions
+                if (Math.random() < 0.0008) {
+                    this.vx *= (0.6 + Math.random() * 0.3);
+                }
+
+                // Update angle based on actual movement direction
+                this.angle = Math.atan2(this.vy, this.vx);
+
+                // Decrease happiness slowly
+                this.happiness = Math.max(0, this.happiness - 0.01);
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(Math.atan2(this.vy, this.vx));
+
+                const alpha = 0.65 + (this.happiness / 250);
+                ctx.globalAlpha = Math.min(1, alpha * 1.1);
+
+                if (this.type === 'golden') {
+                    // Golden Fish with more detail
+                    ctx.fillStyle = '#FFD700';
+                    ctx.shadowColor = 'rgba(255, 165, 0, 0.8)';
+                    ctx.shadowBlur = 20;
+                    ctx.shadowOffsetX = 2;
+                    ctx.shadowOffsetY = 2;
+
+                    // Body - larger and more defined
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, this.size, this.size * 0.65, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Scale pattern
+                    ctx.fillStyle = 'rgba(255, 200, 0, 0.3)';
+                    for (let i = -3; i < 3; i++) {
+                        ctx.beginPath();
+                        ctx.arc(-5 + i * 8, 0, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Animated tail fin
+                    ctx.fillStyle = '#FFA500';
+                    const tailBend = Math.sin(this.tailWave) * 8;
+                    ctx.beginPath();
+                    ctx.moveTo(-this.size, 0);
+                    ctx.lineTo(-this.size - 25, -this.size * 0.6 + tailBend);
+                    ctx.lineTo(-this.size - 25, this.size * 0.6 + tailBend);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Dorsal fin
+                    ctx.fillStyle = '#FFB700';
+                    ctx.beginPath();
+                    ctx.moveTo(-8, -this.size * 0.65);
+                    ctx.lineTo(-2, -this.size * 0.9);
+                    ctx.lineTo(4, -this.size * 0.65);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Gill
+                    ctx.strokeStyle = 'rgba(255, 165, 0, 0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(8, 0, 6, 0, Math.PI);
+                    ctx.stroke();
+
+                    // Eye with shine
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(this.size - 6, 0, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(this.size - 4, -1.5, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'clownfish') {
+                    // Clownfish - orange with white stripes
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = 'rgba(255, 100, 70, 0.5)';
+                    ctx.shadowBlur = 12;
+
+                    // Body
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // White stripes
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(-5, -this.size * 0.6, 3, this.size * 1.2);
+                    ctx.fillRect(8, -this.size * 0.6, 3, this.size * 1.2);
+
+                    // Tail
+                    const tailBend = Math.sin(this.tailWave) * 6;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.moveTo(-this.size - 2, 0);
+                    ctx.lineTo(-this.size - 18, -this.size * 0.5 + tailBend);
+                    ctx.lineTo(-this.size - 18, this.size * 0.5 + tailBend);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Dorsal fin
+                    ctx.beginPath();
+                    ctx.moveTo(-5, -this.size * 0.6);
+                    ctx.lineTo(0, -this.size * 0.9);
+                    ctx.lineTo(5, -this.size * 0.6);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Eye
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(this.size - 5, -1, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(this.size - 4, -1, 1.3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (this.type === 'angelfish') {
+                    // Angelfish - tall and elegant
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = 'rgba(135, 206, 235, 0.5)';
+                    ctx.shadowBlur = 12;
+
+                    // Tall body
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, this.size * 0.7, this.size, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Stripes
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+                    ctx.lineWidth = 2;
+                    for (let i = -2; i <= 2; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(i * 8, -this.size);
+                        ctx.lineTo(i * 8, this.size);
+                        ctx.stroke();
+                    }
+
+                    // Tail
+                    const tailBend = Math.sin(this.tailWave) * 6;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.moveTo(-this.size * 0.7, 0);
+                    ctx.lineTo(-this.size * 0.7 - 15, -this.size * 0.6 + tailBend);
+                    ctx.lineTo(-this.size * 0.7 - 15, this.size * 0.6 + tailBend);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Top fin
+                    ctx.beginPath();
+                    ctx.moveTo(-5, -this.size);
+                    ctx.lineTo(0, -this.size - 12);
+                    ctx.lineTo(5, -this.size);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Bottom fin
+                    ctx.beginPath();
+                    ctx.moveTo(-5, this.size);
+                    ctx.lineTo(0, this.size + 12);
+                    ctx.lineTo(5, this.size);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Eye
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(this.size * 0.7 - 5, -2, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(this.size * 0.7 - 4, -2, 1.3, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Regular colorful fish
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = 'rgba(255, 100, 150, 0.5)';
+                    ctx.shadowBlur = 12;
+                    ctx.shadowOffsetX = 1;
+                    ctx.shadowOffsetY = 1;
+
+                    // Body - more organic shape
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Stripe pattern
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(-this.size + 5, -this.size * 0.25);
+                    ctx.lineTo(this.size - 8, -this.size * 0.25);
+                    ctx.stroke();
+
+                    // Animated tail fin
+                    const tailBend = Math.sin(this.tailWave) * 6;
+                    ctx.beginPath();
+                    ctx.moveTo(-this.size - 2, 0);
+                    ctx.lineTo(-this.size - 18, -this.size * 0.5 + tailBend);
+                    ctx.lineTo(-this.size - 18, this.size * 0.5 + tailBend);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Dorsal fin
+                    ctx.beginPath();
+                    ctx.moveTo(-5, -this.size * 0.55);
+                    ctx.lineTo(0, -this.size * 0.85);
+                    ctx.lineTo(5, -this.size * 0.55);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Bottom fins
+                    ctx.beginPath();
+                    ctx.moveTo(-3, this.size * 0.55);
+                    ctx.lineTo(3, this.size * 0.8);
+                    ctx.lineTo(3, this.size * 0.55);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Eye with shine
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(this.size - 5, -1, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(this.size - 4, -1, 1.3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(this.size - 3.2, -1.5, 0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            pet() {
+                this.happiness = Math.min(100, this.happiness + 30);
+                this.createHeartEffect();
+            }
+
+            createHeartEffect() {
+                const heart = document.createElement('div');
+                heart.textContent = '❤️';
+                heart.style.position = 'absolute';
+                heart.style.left = this.x + 'px';
+                heart.style.top = (this.y - 30) + 'px';
+                heart.style.fontSize = '24px';
+                heart.style.animation = 'rise 1.2s ease-out forwards';
+                heart.style.zIndex = '15';
+                heart.style.pointerEvents = 'none';
+                aquarium.appendChild(heart);
+                setTimeout(() => heart.remove(), 1200);
+            }
+        }
+
+        function createBubbles() {
+            if (bubblesLayer.children.length < 25) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 14 + 2;
+                const duration = Math.random() * 6 + 5;
+                const delay = Math.random() * 3;
+                const xPos = Math.random() * aquariumWidth;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = xPos + 'px';
+                bubble.style.animationDuration = duration + 's';
+                bubble.style.animationDelay = delay + 's';
+                bubble.style.bottom = -size + 'px';
+                bubblesLayer.appendChild(bubble);
+                setTimeout(() => bubble.remove(), (duration + delay) * 1000);
+            }
+        }
+
+        function createCorals() {
+            const coralsContainer = document.getElementById('corals');
+            const coralCount = 8;
+            
+            for (let i = 0; i < coralCount; i++) {
+                const coral = document.createElement('div');
+                coral.className = 'coral';
+                const coralLeftPct = Math.max(5, Math.min(95, (i * 12 + Math.random() * 5)));
+                coral.style.left = coralLeftPct + '%';
+                coral.style.width = '60px';
+                coral.style.height = '100px';
+                
+                const colors = ['#FF6B6B', '#FF9E64', '#FFD93D', '#E74C3C', '#8E44AD'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                let coralHTML = '';
+                for (let j = 0; j < 5; j++) {
+                    const h = 40 + j * 15;
+                    coralHTML += `<div style="
+                        position: absolute;
+                        width: ${8 - j}px;
+                        height: ${h}px;
+                        background: linear-gradient(180deg, ${color} 0%, ${color}aa 100%);
+                        left: ${20 + j * 8}px;
+                        bottom: 0;
+                        border-radius: ${4 - j}px;
+                        animation: sway ${2 + j * 0.3}s ease-in-out infinite;
+                        opacity: 0.8;
+                    "></div>`;
+                }
+                
+                coral.innerHTML = coralHTML;
+                coralsContainer.appendChild(coral);
+            }
+        }
+
+        function createRocks() {
+            const rocksContainer = document.getElementById('rocks');
+            const rockCount = 6;
+            
+            for (let i = 0; i < rockCount; i++) {
+                const rock = document.createElement('div');
+                rock.className = 'rock';
+                const size = 30 + Math.random() * 60;
+                rock.style.width = size + 'px';
+                rock.style.height = size * 0.6 + 'px';
+                const rockLeftPct = Math.max(5, Math.min(95, (i * 15 + Math.random() * 8)));
+                rock.style.left = rockLeftPct + '%';
+                rock.style.bottom = '80px';
+                rocksContainer.appendChild(rock);
+            }
+        }
+
+        function createStarfish() {
+            const starfishContainer = document.getElementById('starfish');
+            const starfishCount = 4;
+            const starfishEmojis = ['⭐', '🌟'];
+            
+            for (let i = 0; i < starfishCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'starfish';
+                star.textContent = starfishEmojis[Math.floor(Math.random() * starfishEmojis.length)];
+                const startX = Math.round((i * 0.22 * aquariumWidth) + Math.random() * 0.1 * aquariumWidth);
+                star.style.left = startX + 'px';
+                star.style.animationDelay = (i * 0.3) + 's';
+                starfishContainer.appendChild(star);
+                starfishEntities.push({
+                    el: star,
+                    angle: Math.random() * 360,
+                    spin: (Math.random() < 0.5 ? -1 : 1) * (0.05 + Math.random() * 0.1)
+                });
+            }
+        }
+
+        function createAnemones() {
+            const anemonesContainer = document.getElementById('anemones');
+            const anemoneCount = 5;
+            const colors = ['#FF69B4', '#FF1493', '#FFB6C1', '#FF6347'];
+            
+            for (let i = 0; i < anemoneCount; i++) {
+                const anemone = document.createElement('div');
+                anemone.className = 'anemone';
+                const anemoneLeftPct = Math.max(5, Math.min(95, (i * 18 + Math.random() * 8)));
+                anemone.style.left = anemoneLeftPct + '%';
+                anemone.style.width = '40px';
+                anemone.style.height = '80px';
+                
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                let anemoneHTML = '';
+                
+                for (let j = 0; j < 6; j++) {
+                    const delay = (j * 0.15) + 's';
+                    anemoneHTML += `<div style="
+                        position: absolute;
+                        width: ${4 + j}px;
+                        height: ${50 + j * 8}px;
+                        background: linear-gradient(180deg, ${color}ff 0%, ${color}66 100%);
+                        left: ${15 + j * 4}px;
+                        bottom: 0;
+                        border-radius: 50%;
+                        animation: sway ${1.5 + j * 0.2}s ease-in-out infinite;
+                        animation-delay: ${delay};
+                        opacity: 0.85;
+                        filter: drop-shadow(0 0 5px ${color}99);
+                    "></div>`;
+                }
+                
+                anemone.innerHTML = anemoneHTML;
+                anemonesContainer.appendChild(anemone);
+            }
+        }
+
+        function createJellyfish() {
+            const jellyfishContainer = document.getElementById('jellyfish');
+            const jellyfishCount = 4;
+            
+            for (let i = 0; i < jellyfishCount; i++) {
+                const jellyfish = document.createElement('div');
+                jellyfish.className = 'jellyfish';
+                const startX = Math.round((i * 0.22 * aquariumWidth) + Math.random() * 0.1 * aquariumWidth);
+                const startY = 50 + Math.random() * 200;
+                jellyfish.style.left = startX + 'px';
+                jellyfish.style.top = startY + 'px';
+                jellyfish.style.position = 'absolute';
+                
+                const colors = ['🟡', '🟠', '🔴', '🔵'];
+                let jellyHTML = colors[Math.floor(Math.random() * colors.length)];
+                
+                jellyfish.innerHTML = jellyHTML;
+                jellyfish.style.fontSize = '40px';
+                jellyfish.style.animation = 'float ' + (3 + Math.random() * 3) + 's ease-in-out infinite';
+                jellyfish.style.opacity = '0.7';
+                jellyfishContainer.appendChild(jellyfish);
+                jellyfishEntities.push({
+                    el: jellyfish,
+                    x: startX,
+                    y: startY,
+                    dx: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.35),
+                    ax: 20 + Math.random() * 30,
+                    sx: 0.01 + Math.random() * 0.02
+                });
+            }
+        }
+
+        function createCrabs() {
+            const crabsContainer = document.getElementById('crabs');
+            const crabCount = 2;
+            
+            for (let i = 0; i < crabCount; i++) {
+                const crab = document.createElement('div');
+                crab.className = 'crab';
+                crab.textContent = '🦀';
+                crab.style.animation = 'none';
+                const startX = Math.round(Math.random() * (aquariumWidth - 50));
+                crab.style.left = startX + 'px';
+                crabsContainer.appendChild(crab);
+                crabEntities.push({
+                    el: crab,
+                    x: startX,
+                    dir: Math.random() < 0.5 ? -1 : 1,
+                    speed: 0.6 + Math.random() * 0.8,
+                    pause: Math.floor(Math.random() * 60)
+                });
+            }
+        }
+
+        function createSeaGrasses() {
+            const seaGrassesContainer = document.getElementById('seaGrasses');
+            const grassCount = 8;
+            const grassColors = ['#4A7C59', '#2F5233', '#3D6B4A'];
+            
+            for (let i = 0; i < grassCount; i++) {
+                const grass = document.createElement('div');
+                grass.className = 'sea-grass';
+                const grassLeftPct = Math.max(5, Math.min(95, (i * 11 + Math.random() * 6)));
+                grass.style.left = grassLeftPct + '%';
+                grass.style.width = '15px';
+                grass.style.height = '70px';
+                
+                const color = grassColors[Math.floor(Math.random() * grassColors.length)];
+                let grassHTML = '';
+                
+                // Create thin grass blades
+                for (let j = 0; j < 5; j++) {
+                    const height = 40 + Math.random() * 35;
+                    grassHTML += `<div style="
+                        position: absolute;
+                        width: 2px;
+                        height: ${height}px;
+                        background: linear-gradient(180deg, ${color} 0%, ${color}77 100%);
+                        left: ${j * 3}px;
+                        bottom: 0;
+                        border-radius: 1px;
+                        animation: sway ${2 + j * 0.2}s ease-in-out infinite;
+                        animation-delay: ${j * 0.1}s;
+                    "></div>`;
+                }
+                
+                grass.innerHTML = grassHTML;
+                seaGrassesContainer.appendChild(grass);
+            }
+        }
+
+        function createWaterLilies() {
+            const waterLiliesContainer = document.getElementById('waterLilies');
+            const lilyCount = 4;
+            const lilyColors = ['#FF6B9D', '#FFB3D9', '#FF69B4'];
+            
+            for (let i = 0; i < lilyCount; i++) {
+                const lily = document.createElement('div');
+                lily.className = 'water-lily';
+                const lilyLeftPct = Math.max(5, Math.min(95, (i * 23 + Math.random() * 10)));
+                lily.style.left = lilyLeftPct + '%';
+                lily.style.width = '25px';
+                lily.style.height = '100px';
+                
+                const color = lilyColors[Math.floor(Math.random() * lilyColors.length)];
+                let lilyHTML = '';
+                
+                // Stem
+                lilyHTML += `<div style="
+                    position: absolute;
+                    width: 3px;
+                    height: 80px;
+                    background: linear-gradient(180deg, #2d5016 0%, #1a3009 100%);
+                    left: 11px;
+                    bottom: 0;
+                    border-radius: 2px;
+                    animation: sway 3s ease-in-out infinite;
+                "></div>`;
+                
+                // Flower
+                lilyHTML += `<div style="
+                    position: absolute;
+                    width: 20px;
+                    height: 20px;
+                    background: radial-gradient(circle, ${color} 0%, ${color}aa 100%);
+                    border-radius: 50%;
+                    left: 2px;
+                    bottom: 75px;
+                    box-shadow: 0 0 10px ${color};
+                "></div>`;
+                
+                lily.innerHTML = lilyHTML;
+                waterLiliesContainer.appendChild(lily);
+            }
+        }
+
+        function createSeaweeds() {
+            const seaweedsContainer = document.getElementById('seaweeds');
+            const seaweedCount = 6;
+            const colors = ['#0B6623', '#2E8B57', '#3CB371'];
+            
+            for (let i = 0; i < seaweedCount; i++) {
+                const seaweed = document.createElement('div');
+                seaweed.className = 'seaweed';
+                const seaweedLeftPct = Math.max(5, Math.min(95, (i * 15 + Math.random() * 8)));
+                seaweed.style.left = seaweedLeftPct + '%';
+                seaweed.style.width = '20px';
+                seaweed.style.height = '120px';
+                
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                let seaweedHTML = '';
+                
+                for (let j = 0; j < 3; j++) {
+                    const height = 80 + j * 20;
+                    seaweedHTML += `<div style="
+                        position: absolute;
+                        width: 6px;
+                        height: ${height}px;
+                        background: linear-gradient(180deg, ${color} 0%, ${color}88 100%);
+                        left: ${j * 7}px;
+                        bottom: 0;
+                        border-radius: 3px;
+                        animation: sway ${2.5 + j * 0.4}s ease-in-out infinite;
+                        animation-delay: ${j * 0.2}s;
+                    "></div>`;
+                }
+                
+                seaweed.innerHTML = seaweedHTML;
+                seaweedsContainer.appendChild(seaweed);
+            }
+        }
+
+        function createKelp() {
+            const kelpsContainer = document.getElementById('kelps');
+            const kelpCount = 4;
+            const kelpColors = ['#1B5E20', '#2E7D32', '#388E3C'];
+            
+            for (let i = 0; i < kelpCount; i++) {
+                const kelp = document.createElement('div');
+                kelp.className = 'kelp';
+                const kelpLeftPct = Math.max(5, Math.min(95, (i * 22 + Math.random() * 12)));
+                kelp.style.left = kelpLeftPct + '%';
+                kelp.style.width = '35px';
+                kelp.style.height = '150px';
+                
+                const color = kelpColors[Math.floor(Math.random() * kelpColors.length)];
+                let kelpHTML = '';
+                
+                // Create thick kelp strands
+                for (let j = 0; j < 2; j++) {
+                    const height = 120 + Math.random() * 40;
+                    kelpHTML += `<div style="
+                        position: absolute;
+                        width: 12px;
+                        height: ${height}px;
+                        background: linear-gradient(180deg, ${color}ee 0%, ${color}66 100%);
+                        left: ${j * 18}px;
+                        bottom: 0;
+                        border-radius: 6px;
+                        animation: sway ${2 + j * 0.5}s ease-in-out infinite;
+                        animation-delay: ${j * 0.3}s;
+                        box-shadow: inset -2px 0 5px rgba(0,0,0,0.3);
+                    "></div>`;
+                }
+                
+                kelp.innerHTML = kelpHTML;
+                kelpsContainer.appendChild(kelp);
+            }
+        }
+
+        // Add floating animation for jellyfish
+        const floatingStyle = document.createElement('style');
+        floatingStyle.textContent = `
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-30px); }
+            }
+        `;
+        document.head.appendChild(floatingStyle);
+
+        function createPlants() {
+            const plantCount = 5;
+            for (let i = 0; i < plantCount; i++) {
+                const plant = document.createElement('div');
+                plant.className = 'plant';
+                const plantLeftPct = Math.max(5, Math.min(95, (i * 20 + Math.random() * 10)));
+                plant.style.left = plantLeftPct + '%';
+                plant.style.width = '30px';
+                plant.style.height = '80px';
+                
+                let plantHTML = '';
+                for (let j = 0; j < 4; j++) {
+                    plantHTML += `<div style="
+                        position: absolute;
+                        width: 4px;
+                        height: 60px;
+                        background: linear-gradient(180deg, #2d5016 0%, #1a3009 100%);
+                        left: ${10 + j * 6}px;
+                        bottom: ${j * 15}px;
+                        border-radius: 2px;
+                        animation: sway ${3 + j * 0.5}s ease-in-out infinite;
+                    "></div>`;
+                }
+                
+                plant.innerHTML = plantHTML;
+                plantsContainer.appendChild(plant);
+            }
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes sway {
+                0%, 100% { transform: skewX(0deg) translateX(0px); }
+                25% { transform: skewX(1.5deg) translateX(1.5px); }
+                50% { transform: skewX(2deg) translateX(2px); }
+                75% { transform: skewX(1deg) translateX(1px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        function createFoodPellets(x, y) {
+            // Set global food target so fish steer towards this point
+            foodTarget = { x, y, ttl: 600 };
+            const pelletCount = 8;
+            for (let i = 0; i < pelletCount; i++) {
+                const pellet = document.createElement('div');
+                pellet.className = 'food-pellet';
+                const size = 6 + Math.random() * 4;
+                pellet.style.width = size + 'px';
+                pellet.style.height = size + 'px';
+                pellet.style.left = (x + (Math.random() - 0.5) * 40) + 'px';
+                pellet.style.top = y + 'px';
+                const duration = 3 + Math.random() * 2;
+                pellet.style.animationDuration = duration + 's';
+                aquarium.appendChild(pellet);
+                
+                setTimeout(() => pellet.remove(), duration * 1000);
+
+                fish.forEach(f => {
+                    if (Math.random() < 0.4) {
+                        f.happiness = Math.min(100, f.happiness + 20);
+                    }
+                });
+            }
+        }
+
+        function isNearFish(x, y, distance = 40) {
+            for (let f of fish) {
+                const dx = f.x - x;
+                const dy = f.y - y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < distance) {
+                    f.pet();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        aquarium.addEventListener('click', (e) => {
+            const rect = aquarium.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            if (!isNearFish(x, y)) {
+                createFoodPellets(x, y);
+            }
+        });
+
+        function animate() {
+            // Clear canvas
+            ctx.clearRect(0, 0, aquariumWidth, aquariumHeight);
+
+            // Draw and update fish
+            fish.forEach(f => {
+                f.update();
+                f.draw();
+            });
+
+            // Decay food target over time
+            if (foodTarget) {
+                foodTarget.ttl--;
+                if (foodTarget.ttl <= 0) foodTarget = null;
+            }
+
+            // Animate creature DOM elements for realistic movement
+            animateCreatures();
+
+            requestAnimationFrame(animate);
+        }
+
+        function animateCreatures() {
+            creatureTick++;
+
+            // Jellyfish: smooth organic floating with multi-layer waves
+            jellyfishEntities.forEach(j => {
+                j.x += j.dx * 0.8;
+                if (j.x < 10 || j.x > aquariumWidth - 40) {
+                    j.dx *= -1;
+                }
+                const yOffset = Math.sin(creatureTick * j.sx * 0.8) * 40 + 
+                               Math.cos(creatureTick * j.sx * 0.5) * 20;
+                const xWave = Math.sin(creatureTick * j.sx * 0.6) * 15;
+                j.el.style.left = Math.round(j.x + xWave) + 'px';
+                j.el.style.top = Math.round(j.y + yOffset) + 'px';
+                j.el.style.opacity = (0.6 + Math.sin(creatureTick * 0.02) * 0.2).toString();
+            });
+
+            // Crabs: smooth wandering with life-like movement
+            crabEntities.forEach(c => {
+                if (c.pause > 0) {
+                    c.pause--;
+                    c.el.style.transform = (c.dir === -1 ? 'scaleX(-1) translateY(2px)' : 'scaleX(1) translateY(2px)');
+                    return;
+                }
+                c.x += c.speed * c.dir * (0.8 + Math.random() * 0.4);
+                if (c.x < 0) {
+                    c.x = 0;
+                    c.dir = 1;
+                    c.pause = Math.floor(40 + Math.random() * 80);
+                }
+                if (c.x > aquariumWidth - 40) {
+                    c.x = aquariumWidth - 40;
+                    c.dir = -1;
+                    c.pause = Math.floor(40 + Math.random() * 80);
+                }
+                const bobbing = Math.sin(creatureTick * 0.03) * 1;
+                c.el.style.left = Math.round(c.x) + 'px';
+                c.el.style.transform = (c.dir === -1 ? 'scaleX(-1) translateY(' + bobbing + 'px)' : 'scaleX(1) translateY(' + bobbing + 'px)');
+            });
+
+            // Starfish: subtle bobbing and gentle rotation for life-like motion
+            starfishEntities.forEach(s => {
+                s.angle += s.spin * 0.7;
+                const bobbing = Math.sin(creatureTick * 0.015 + s.angle) * 8;
+                s.el.style.transform = 'rotate(' + s.angle + 'deg) translateY(' + bobbing + 'px)';
+            });
+        }
+
+        // Initialize
+        initCanvas();
+        createPlants();
+        createSeaweeds();
+        createSeaGrasses();
+        createWaterLilies();
+        createKelp();
+        createCorals();
+        createRocks();
+        createStarfish();
+        createAnemones();
+        createJellyfish();
+        createCrabs();
+
+        // Create mix of fish - more variety with different species
+        for (let i = 0; i < 5; i++) {
+            fish.push(new Fish('normal'));
+        }
+        for (let i = 0; i < 4; i++) {
+            fish.push(new Fish('golden'));
+        }
+        for (let i = 0; i < 3; i++) {
+            fish.push(new Fish('tropical'));
+        }
+        for (let i = 0; i < 4; i++) {
+            fish.push(new Fish('clownfish'));
+        }
+        for (let i = 0; i < 3; i++) {
+            fish.push(new Fish('angelfish'));
+        }
+        fishCountDisplay.textContent = fish.length;
+
+        // Create bubbles more frequently
+        setInterval(createBubbles, 400);
+        createBubbles();
+        createBubbles();
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            initCanvas();
+        });
+
+        animate();
+    </script>
+</body>
+</html>
